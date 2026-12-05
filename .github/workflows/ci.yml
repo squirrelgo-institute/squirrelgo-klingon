@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: Build and test
+        working-directory: native
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew --no-daemon  :core:jvmTest :ui:klingon:jvmTest :android:klingon:assembleDebug :desktop:klingon:compileKotlin
+      - name: Release APKs stay on the debug key
+        working-directory: native
+        run: bash tools/check_native_release_signatures.sh
+
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Shared copies are in sync with the pinned squirrelgo-shared
+        run: bash SquirrelGo-Apps/shared/tools/sync-shared.sh --check
+      - run: pip install numpy pillow fonttools
+      - name: Cache reference fonts
+        uses: actions/cache@v4
+        with:
+          path: SquirrelGo-Apps/shared/tools/strokecheck/fonts
+          key: strokecheck-fonts-${{ hashFiles('SquirrelGo-Apps/shared/tools/strokecheck/sets.json') }}
+      - name: Check stroke data
+        run: python3 SquirrelGo-Apps/shared/tools/strokecheck/strokecheck.py klingon
