@@ -36,7 +36,7 @@ data class SuiteNote(val title: String, val body: String)
 @Serializable
 data class SuiteLink(val title: String, val body: String, val url: String = "")
 
-private const val RELEASES = "https://github.com/squirelworks/LanguageStudentDesk/releases/"
+private const val RELEASES = "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/"
 
 fun releaseUrl(app: SuiteApp): String? {
     if (app.tag.isBlank() || app.apk.isBlank()) return null

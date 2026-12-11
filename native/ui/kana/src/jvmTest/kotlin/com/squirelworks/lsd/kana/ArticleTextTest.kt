@@ -49,7 +49,7 @@ class ArticleTextTest {
             browse = { opened = it },
         )
         assertEquals("", notice)
-        assertEquals("https://github.com/squirelworks/LanguageStudentDesk/releases/latest", opened)
+        assertEquals("https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/latest", opened)
         assertTrue(!opened.endsWith(".apk"))
     }
 
