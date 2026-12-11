@@ -19,12 +19,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -147,6 +149,9 @@ fun KlingonApp(
         else -> lightColorScheme(primary = accent)
     }
     MaterialTheme(colorScheme = colors) {
+        // Text with no colour of its own uses the content colour, which defaults to
+        // black; set it from the scheme so dark mode gets light text.
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(Modifier.fillMaxSize()) {
                 TopBar(
@@ -230,6 +235,7 @@ fun KlingonApp(
             if (toast.isNotBlank()) {
                 Text(toast, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).background(MaterialTheme.colorScheme.inverseSurface).padding(12.dp), color = MaterialTheme.colorScheme.inverseOnSurface)
             }
+        }
         }
     }
 }

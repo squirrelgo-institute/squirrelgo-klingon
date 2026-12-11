@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light window behind the Compose UI (shown before the first frame and behind the
+         system bars). Theme.Material is the dark platform theme, so it is only used at night. -->
+    <style name="Theme.SquirrelGoTlh" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>
