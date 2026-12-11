@@ -1,6 +1,6 @@
 # Privacy policy
 
-SquirrelWorks publishes the Android apps named below. This policy covers all of them. Contact: brianhack@hackingcovfefe.com. Source and website: https://github.com/squirelworks/LanguageStudentDesk.
+SquirrelWorks publishes the Android apps named below. This policy covers all of them. Contact: brianhack@hackingcovfefe.com. Source and website: https://github.com/squirrelgo-institute/squirrelgo-klingon.
 
 ## Apps
 

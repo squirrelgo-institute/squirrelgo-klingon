@@ -56,20 +56,20 @@ class SuiteTest {
     fun aReleaseUrlNeedsBothATagAndAFile() {
         val ready = SuiteApp("kana", "Kana", tag = "latest", apk = "SquirrelGoKana.apk")
         assertEquals(
-            "https://github.com/squirelworks/LanguageStudentDesk/releases/latest/download/SquirrelGoKana.apk",
+            "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/latest/download/SquirrelGoKana.apk",
             releaseUrl(ready),
         )
         assertEquals(
-            "https://github.com/squirelworks/LanguageStudentDesk/releases/download/v1/App.apk",
+            "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/download/v1/App.apk",
             releaseUrl(ready.copy(tag = "v1", apk = "App.apk")),
         )
         assertNull(releaseUrl(ready.copy(tag = "", apk = "")))
         assertEquals(
-            "https://github.com/squirelworks/LanguageStudentDesk/releases/latest",
+            "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/latest",
             desktopReleasePage(ready),
         )
         assertEquals(
-            "https://github.com/squirelworks/LanguageStudentDesk/releases/tag/squirrelgo-v0.1.5",
+            "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/tag/squirrelgo-v0.1.5",
             desktopReleasePage(ready.copy(tag = "squirrelgo-v0.1.5")),
         )
         assertNull(desktopReleasePage(ready.copy(tag = "")))
@@ -93,13 +93,13 @@ class SuiteTest {
         assertEquals(DictionaryLookup.Launch, dictionaryLookup(dictionary, setOf(dictionary.pkg)))
         assertEquals(
             DictionaryLookup.Browse(
-                "https://github.com/squirelworks/LanguageStudentDesk/releases/latest/download/SquirrelGoJapaneseDictionary.apk",
+                "https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/latest/download/SquirrelGoJapaneseDictionary.apk",
                 "SquirrelGo Dictionary isn't installed yet. Opening its download page.",
             ),
             dictionaryLookup(dictionary, emptySet()),
         )
         assertEquals(
-            DictionaryLookup.Browse("https://github.com/squirelworks/LanguageStudentDesk/releases/latest", ""),
+            DictionaryLookup.Browse("https://github.com/squirrelgo-institute/LanguageStudentDesk/releases/latest", ""),
             dictionaryLookup(dictionary, null),
         )
         assertEquals(DictionaryLookup.None, dictionaryLookup(dictionary.copy(tag = "", apk = ""), emptySet()))

@@ -1,0 +1,70 @@
+name: Release (draft)
+
+# Started by hand. Builds the release APK (signed with the committed debug key)
+# and attaches it to a DRAFT GitHub Release. It never publishes and never
+# creates, moves or deletes a tag: publishing the draft creates the tag.
+# Uses only the workflow's own GITHUB_TOKEN; no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag for the draft, e.g. v0.1.0"
+        required: true
+      ref:
+        description: "Branch or commit to release (default: main)"
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: Build the APK
+        run: |
+          cd native
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew --no-daemon :android:klingon:assembleRelease
+          mkdir -p "$RUNNER_TEMP/apk"
+          cp android/klingon/build/outputs/apk/release/*.apk "$RUNNER_TEMP/apk/SquirrelGoKlingon.apk"
+          VN=$(grep -m1 '^versionName=' versions/klingon.properties | cut -d= -f2-)
+          echo "SquirrelGo Klingon $VN" > "$RUNNER_TEMP/apk/SquirrelGoKlingon.label"
+          (cd "$RUNNER_TEMP/apk" && sha256sum SquirrelGoKlingon.apk > SHA256SUMS.txt)
+      - name: Make or refresh the draft release
+        run: |
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            [ "$(gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] \
+              || { echo "::error::$VERSION is already published; not touching it"; exit 1; }
+          else
+            gh release create "$VERSION" --draft --title "$VERSION" \
+              --notes "Draft. Publishing it creates the tag." \
+              --target "$(git rev-parse HEAD)" --repo "$GITHUB_REPOSITORY"
+          fi
+      - name: Attach the APK
+        run: |
+          gh release upload "$VERSION" "$RUNNER_TEMP/apk/SquirrelGoKlingon.apk#$(cat "$RUNNER_TEMP/apk/SquirrelGoKlingon.label")" \
+            "$RUNNER_TEMP/apk/SHA256SUMS.txt" --clobber --repo "$GITHUB_REPOSITORY"

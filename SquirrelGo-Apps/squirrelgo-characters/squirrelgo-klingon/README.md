@@ -24,7 +24,7 @@ python3 ../../tools/ipa_audio.py /tmp/clips.json www/audio
 
 ## Install the APK
 
-The release file is [`SquirrelGoKlingon.apk`](https://github.com/squirelworks/LanguageStudentDesk/releases/latest/download/SquirrelGoKlingon.apk), the native app, package `com.squirelworks.squirrelgoklingon`, signed with the committed debug key. The WebView shell is archived at `archive/webview/klingon/` and is not built. A test APK can be built by hand with the `SquirrelGo test APK` workflow, choosing `klingon-native`.
+The release file is [`SquirrelGoKlingon.apk`](https://github.com/squirrelgo-institute/squirrelgo-klingon/releases/latest/download/SquirrelGoKlingon.apk), the native app, package `com.squirelworks.squirrelgoklingon`, signed with the committed debug key. The WebView shell is archived at `archive/webview/klingon/` and is not built. A test APK can be built by hand with the `SquirrelGo test APK` workflow, choosing `klingon-native`.
 
 - Package id: `com.squirelworks.squirrelgoklingon`
 - Min Android: 7.0 (API 24)
