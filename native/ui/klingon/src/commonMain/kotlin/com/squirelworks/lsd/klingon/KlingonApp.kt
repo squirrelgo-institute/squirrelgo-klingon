@@ -153,7 +153,24 @@ fun KlingonApp(
         // black; set it from the scheme so dark mode gets light text.
         CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Column(Modifier.fillMaxSize()) {
+            // On the full-width column, so a swipe also works beside the content on wide windows.
+            Column(Modifier.fillMaxSize().swipePrevNext { delta ->
+                        // Swipe left (-1) goes back or to the previous letter, swipe right (+1)
+                        // goes to the next letter. Other pages have no "next", so a right swipe
+                        // does nothing there.
+                        when (val current = stack.last()) {
+                            is Page.Detail -> {
+                                val index = current.list.indexOf(current.key)
+                                val target = index + delta
+                                if (index >= 0 && target in current.list.indices) replace(current.copy(key = current.list[target]))
+                            }
+                            is Page.Write -> {
+                                val target = current.index + delta
+                                if (target in current.keys.indices) replace(current.copy(index = target, revealed = false))
+                            }
+                            else -> if (delta < 0) back()
+                        }
+                    }) {
                 TopBar(
                     title = titleOf(page, bundle),
                     canBack = stack.size > 1,
