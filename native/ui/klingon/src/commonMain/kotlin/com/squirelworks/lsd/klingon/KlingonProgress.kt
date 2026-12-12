@@ -66,7 +66,10 @@ fun parseKlingonProgress(text: String): KlingonProgress? {
             guide = obj.bool("guide") ?: true,
             check = obj.bool("check") ?: true,
             font = obj.string("font") ?: "hand",
-            speed = obj.int("speed") ?: 90,
+            // A missing speed must fall back to Normal. int() gives 0 for a missing
+            // key, and 0 also appears in files saved earlier with that 0, so both
+            // mean "not set". Otherwise the stroke animation crawls and looks stuck.
+            speed = obj.int("speed").takeIf { it > 0 } ?: 90,
             stats = stats,
             written = written,
             importedWebView = obj.bool("importedWebView") ?: false,

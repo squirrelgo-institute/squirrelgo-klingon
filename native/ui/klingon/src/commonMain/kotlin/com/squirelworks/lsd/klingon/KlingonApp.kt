@@ -19,12 +19,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -147,8 +149,28 @@ fun KlingonApp(
         else -> lightColorScheme(primary = accent)
     }
     MaterialTheme(colorScheme = colors) {
+        // Text with no colour of its own uses the content colour, which defaults to
+        // black; set it from the scheme so dark mode gets light text.
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Column(Modifier.fillMaxSize()) {
+            // On the full-width column, so a swipe also works beside the content on wide windows.
+            Column(Modifier.fillMaxSize().swipePrevNext { delta ->
+                        // Swipe left (-1) goes back or to the previous letter, swipe right (+1)
+                        // goes to the next letter. Other pages have no "next", so a right swipe
+                        // does nothing there.
+                        when (val current = stack.last()) {
+                            is Page.Detail -> {
+                                val index = current.list.indexOf(current.key)
+                                val target = index + delta
+                                if (index >= 0 && target in current.list.indices) replace(current.copy(key = current.list[target]))
+                            }
+                            is Page.Write -> {
+                                val target = current.index + delta
+                                if (target in current.keys.indices) replace(current.copy(index = target, revealed = false))
+                            }
+                            else -> if (delta < 0) back()
+                        }
+                    }) {
                 TopBar(
                     title = titleOf(page, bundle),
                     canBack = stack.size > 1,
@@ -230,6 +252,7 @@ fun KlingonApp(
             if (toast.isNotBlank()) {
                 Text(toast, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp).background(MaterialTheme.colorScheme.inverseSurface).padding(12.dp), color = MaterialTheme.colorScheme.inverseOnSurface)
             }
+        }
         }
     }
 }
